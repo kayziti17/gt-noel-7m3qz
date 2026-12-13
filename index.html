@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='26' width='48' height='30' rx='5' fill='%23E63946' stroke='%231B1030' stroke-width='5'/%3E%3Crect x='28' y='26' width='8' height='30' fill='%23FFC857'/%3E%3Crect x='5' y='16' width='54' height='12' rx='4' fill='%23FF6B76' stroke='%231B1030' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -69,6 +69,10 @@
     </div>
 
     <button class="btn btn--big" id="play" type="button">Chơi</button>
+    <button class="btn btn--ghost btn--tree" id="openTree" type="button">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l-5 7h3l-4 6h12l-4-6h3z"/><path d="M12 16v4"/></svg>
+      Dựng cây thông
+    </button>
     <div class="title__row">
       <button class="btn btn--ghost" id="openBoard" type="button">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>
@@ -146,12 +150,56 @@
     </div>
   </section>
 
+  <!-- XƯỞNG CÂY THÔNG -->
+  <section class="tw" id="treeApp" hidden>
+    <header class="tw__bar">
+      <button class="btn btn--ghost btn--icon btn--small" id="tBack" type="button" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="tTitle">Cây thông của bạn</h2>
+      <button class="btn btn--ghost btn--icon btn--small" id="tUndo" type="button" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+      <button class="btn btn--ghost btn--icon btn--small" id="tMagic" type="button" aria-label="Trang trí giúp"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
+      <button class="btn btn--small" id="tShare" type="button">Chia sẻ</button>
+    </header>
+    <div class="tw__wrap" id="tWrap">
+      <canvas id="tCv" aria-label="Cây thông Noel"></canvas>
+      <p class="tw__hint" id="tHint">Chạm vào món đồ bên dưới để treo lên cây</p>
+      <div class="tw__sel" id="tSel">
+        <button type="button" data-a="small" aria-label="Nhỏ lại"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" data-a="big" aria-label="To lên"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" data-a="rot" aria-label="Xoay"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></button>
+        <button type="button" data-a="flip" aria-label="Lật"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7L3 17h5zM16 7l5 10h-5z"/></svg></button>
+        <button type="button" data-a="up" aria-label="Đưa lên trên"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button>
+        <button type="button" data-a="del" class="is-del" aria-label="Xóa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
+      </div>
+      <button class="btn tw__build" id="tBuild" type="button">Dựng cây của mình</button>
+    </div>
+    <div class="tw__panel" id="tPanel">
+      <div class="tw__tabs" id="tTabs" role="tablist"></div>
+      <div class="tw__body" id="tBody"></div>
+    </div>
+  </section>
+
+  <!-- CHIA SẺ CÂY -->
+  <section class="modal modal--top" id="shareModal" hidden>
+    <div class="card card--share" role="dialog" aria-modal="true" aria-labelledby="shareTtl">
+      <h2 id="shareTtl">Cây của bạn xong rồi</h2>
+      <img class="share__img" id="shareImg" alt="Ảnh cây thông vừa trang trí" width="270" height="375">
+      <input class="share__name" id="shareName" type="text" maxlength="16" placeholder="Tên ghi trên ảnh (không bắt buộc)" autocomplete="off">
+      <div class="card__btns">
+        <a class="btn btn--small" id="shareDl" href="#" download="cay-thong-noel.png">Lưu ảnh</a>
+        <button class="btn btn--small btn--ghost" id="shareSend" type="button">Gửi cho bạn bè</button>
+      </div>
+      <button class="share__link" id="shareCopy" type="button">Chép link để người khác xem cây này</button>
+      <div class="card__btns"><button class="btn btn--small btn--ghost" id="shareClose" type="button">Đóng</button></div>
+    </div>
+  </section>
+
   <canvas class="overfx" id="overfx" aria-hidden="true"></canvas>
   <div class="banner" id="banner" aria-live="polite"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 
-<script src="noi-dung.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="noi-dung.js?v=8"></script>
+<script src="game.js?v=8"></script>
+<script src="cay.js?v=8"></script>
 </body>
 </html>

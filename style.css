@@ -245,3 +245,60 @@ button{font:inherit;color:inherit;cursor:pointer}
 .overfx{position:absolute;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
 .overfx[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.tk__in{transition:none}}
+
+/* XƯỞNG CÂY THÔNG */
+.btn--tree{margin-top:16px;font-size:18px;padding:12px 24px;box-shadow:0 5px 0 var(--ink);background:var(--green);color:var(--cream);text-shadow:0 2px 0 rgba(27,16,48,.35)}
+.btn--tree:active{box-shadow:0 1px 0 var(--ink);transform:translateY(4px)}
+.btn--tree + .title__row{margin-top:14px}
+.tw{position:absolute;inset:0;z-index:38;display:flex;flex-direction:column;background:linear-gradient(#17255E,#0E1844);touch-action:manipulation;animation:fade 220ms ease-out both}
+.tw__bar{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
+.tw__bar h2{flex:1;min-width:0;margin:0;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.05;color:var(--cream);text-shadow:var(--ink-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw__bar .btn{box-shadow:0 3px 0 var(--ink);padding:9px 11px}
+.tw__bar .btn:last-child{padding:9px 16px}
+.tw__bar .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.tw__bar .btn:disabled{opacity:.45;pointer-events:none}
+.tw__wrap{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:4px}
+#tCv{display:block;border-radius:22px;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);touch-action:none;background:#0B1138}
+.tw__hint{position:absolute;left:50%;top:44%;transform:translateX(-50%);margin:0;max-width:70%;padding:8px 14px;border-radius:999px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-family:var(--f-display);font-weight:800;font-size:15px;text-align:center;pointer-events:none;animation:hintBob 1.8s ease-in-out infinite}
+@keyframes hintBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+.tw__sel{position:absolute;left:50%;top:14px;transform:translate(-50%,-16px);display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity 160ms ease,transform 220ms var(--ease-out)}
+.tw__sel.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.tw__sel button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#FFE9B8;color:var(--ink);transition:transform 140ms var(--ease-out)}
+.tw__sel button:active{transform:scale(.9)}
+.tw__sel .is-del{background:var(--red);color:var(--cream)}
+.tw__sel button:focus-visible,.ttab:focus-visible,.tbtn-item:focus-visible,.tchip:focus-visible,.tsw:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tw__build{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.tw__build:active{transform:translate(-50%,4px)}
+.tw:not(.is-view) .tw__build,.tw.is-view .tw__panel{display:none}
+.tw.is-view #tUndo,.tw.is-view #tMagic{display:none}
+.tw__panel{flex:0 0 auto;display:flex;flex-direction:column;background:var(--cream);border-top:4px solid var(--ink);border-radius:22px 22px 0 0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tw__tabs{display:flex;gap:6px;padding:10px 10px 6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.tw__tabs::-webkit-scrollbar{display:none}
+.ttab{flex:0 0 auto;padding:7px 14px;border:3px solid var(--ink);border-radius:999px;background:#fff;font-family:var(--f-display);font-weight:800;font-size:15px;line-height:1;color:var(--ink);transition:transform 140ms var(--ease-out)}
+.ttab:active{transform:scale(.95)}
+.ttab.on{background:var(--red);color:var(--cream);box-shadow:0 3px 0 var(--ink)}
+.tw__body{height:132px;overflow:auto;padding:4px 10px 8px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.tbtn-item{aspect-ratio:1;padding:2px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 3px 0 var(--ink);transition:transform 140ms var(--ease-out),box-shadow 140ms var(--ease-out)}
+.tbtn-item:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.tbtn-item canvas{display:block;width:100%;height:100%}
+.tbtn-item.pop canvas{animation:itemPop 360ms var(--ease-out)}
+@keyframes itemPop{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
+.trow{margin-bottom:8px}
+.trow b{display:block;margin:2px 0 5px;font-family:var(--f-display);font-weight:800;font-size:14px;opacity:.75}
+.trow__in{display:flex;gap:6px;flex-wrap:wrap}
+.tchip{padding:7px 13px;border:3px solid var(--ink);border-radius:999px;background:#fff;font-family:var(--f-display);font-weight:800;font-size:14px;line-height:1;color:var(--ink)}
+.tchip.on{background:var(--gold);box-shadow:0 3px 0 var(--ink)}
+.tsw{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;font-family:var(--f-display);font-weight:800;font-size:12px;color:var(--ink)}
+.tsw i{display:block;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink)}
+.tsw.on i{box-shadow:0 0 0 3px var(--gold),0 0 0 6px var(--ink)}
+.tform{display:flex;gap:8px;margin-bottom:8px}
+.tform input,.share__name{flex:1;min-width:0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-family:var(--f-body);font-weight:700;font-size:16px;color:var(--ink)}
+.modal--top{z-index:50}
+.card--share h2{font-size:30px}
+.share__img{display:block;width:min(62%,230px);height:auto;margin:10px auto;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);background:#0B1138}
+.share__name{display:block;width:100%;font-size:15px;text-align:center}
+.share__link{margin:12px 0 0;padding:4px 8px;border:0;background:none;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.card--share .btn{text-decoration:none}
+@media (max-height:600px){.tw__body{height:104px}.tw__bar h2{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.tw__hint{animation:none}}

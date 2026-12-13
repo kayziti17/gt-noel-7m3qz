@@ -998,6 +998,8 @@
     update(dt); draw();
   }
 
+  window.NOELAPI = { Snd: Snd, toast: toast, vib: vib };
+
   function init() {
     resize(); bindUI(); refreshGiftBtn();
     // nạp trước ảnh
