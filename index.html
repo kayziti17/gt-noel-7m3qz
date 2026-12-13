@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tháp Quà Noel</title>
+<meta name="description" content="Một trò chơi nhỏ gửi từ Santa bí mật.">
+<meta name="theme-color" content="#101B44">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='26' width='48' height='30' rx='5' fill='%23E63946' stroke='%231B1030' stroke-width='5'/%3E%3Crect x='28' y='26' width='8' height='30' fill='%23FFC857'/%3E%3Crect x='5' y='16' width='54' height='12' rx='4' fill='%23FF6B76' stroke='%231B1030' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <canvas id="game" aria-label="Trò chơi xếp quà"></canvas>
+
+  <!-- điểm số khi đang chơi -->
+  <div class="hud" id="hud" hidden>
+    <div class="hud__score" id="score">0</div>
+    <div class="hud__goal" id="goalBar" aria-label="Tiến độ mở quà">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10" width="17" height="10.5" rx="2"/><rect x="2.5" y="6.5" width="19" height="4.5" rx="1.5"/><path d="M12 6.5v14"/><path d="M12 6.5C10 2.5 6 3.5 7.5 6.5M12 6.5c2-4 6-3 4.5 0"/></svg>
+      <span class="hud__track"><i id="goalFill"></i></span>
+    </div>
+  </div>
+
+  <button class="mute" id="mute" type="button" aria-pressed="false" aria-label="Tắt âm thanh">
+    <svg class="on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <svg class="off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+
+  <div class="hint" id="hint" hidden>Chạm để thả quà</div>
+
+  <!-- ảnh nhảy ra mỗi 5 tầng -->
+  <figure class="pop" id="pop" aria-hidden="true">
+    <img id="popImg" alt="" width="120" height="120">
+    <figcaption><b id="popFloor">Tầng 5</b><span id="popCap"></span></figcaption>
+  </figure>
+
+  <!-- MÀN CHÍNH -->
+  <section class="title" id="title">
+    <p class="title__kicker">Santa bí mật gửi <span id="toName">Long</span></p>
+    <h1 class="title__h">Tháp Quà<br>Noel</h1>
+
+    <div class="tree" id="tree">
+      <svg viewBox="0 0 300 340" aria-hidden="true">
+        <g stroke="#1B1030" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="132" y="262" width="36" height="40" rx="4" fill="#8B5A3C"/>
+          <path d="M150 128 L48 272 H252 Z" fill="#1F8A4C"/>
+          <path d="M150 84 L74 196 H226 Z" fill="#27A15A"/>
+          <path d="M150 38 L96 122 H204 Z" fill="#2FB467"/>
+        </g>
+        <g fill="none" stroke="#FFF6E5" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11" opacity=".9">
+          <path d="M104 112 Q150 128 196 112"/><path d="M92 182 Q150 204 208 182"/><path d="M76 258 Q150 286 224 258"/>
+        </g>
+        <path class="tree__star" d="M150 6 l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3z" fill="#FFC857" stroke="#1B1030" stroke-width="5" stroke-linejoin="round"/>
+        <g stroke="#1B1030" stroke-width="5" stroke-linejoin="round">
+          <rect x="60" y="298" width="52" height="38" rx="5" fill="#E63946"/><rect x="82" y="298" width="8" height="38" fill="#FFC857" stroke="none"/>
+          <rect x="188" y="304" width="56" height="32" rx="5" fill="#3D7BE0"/><rect x="212" y="304" width="8" height="32" fill="#FFF6E5" stroke="none"/>
+        </g>
+      </svg>
+      <button class="bauble" type="button" style="--x:50%;--y:30.5%" data-i="0" aria-label="Ảnh 1"></button>
+      <button class="bauble" type="button" style="--x:37%;--y:50%" data-i="1" aria-label="Ảnh 2"></button>
+      <button class="bauble" type="button" style="--x:63%;--y:48.5%" data-i="2" aria-label="Ảnh 3"></button>
+      <button class="bauble" type="button" style="--x:28%;--y:69%" data-i="3" aria-label="Ảnh 4"></button>
+      <button class="bauble" type="button" style="--x:50%;--y:66%" data-i="4" aria-label="Ảnh 5"></button>
+      <button class="bauble" type="button" style="--x:72%;--y:69%" data-i="5" aria-label="Ảnh 6"></button>
+    </div>
+
+    <button class="btn btn--big" id="play" type="button">Chơi</button>
+    <div class="title__row">
+      <button class="btn btn--ghost" id="openBoard" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>
+        Vinh danh
+      </button>
+      <button class="btn btn--ghost" id="openGift" type="button">
+        <svg class="lock" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <svg class="gift" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10" width="17" height="10.5" rx="2"/><rect x="2.5" y="6.5" width="19" height="4.5" rx="1.5"/><path d="M12 6.5v14"/></svg>
+        <span id="giftLabel">Quà Santa</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- KẾT THÚC LƯỢT CHƠI -->
+  <section class="modal" id="over" hidden>
+    <div class="card card--over" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+      <figure class="polaroid">
+        <img id="overImg" alt="" width="120" height="120">
+        <figcaption id="overCap"></figcaption>
+      </figure>
+      <h2 id="overTitle"><span id="overScore">0</span> tầng</h2>
+      <p class="card__sub">Cao nhất <b id="overBest">0</b></p>
+      <p class="card__goal" id="overGoal"></p>
+      <form class="nameform" id="nameForm" hidden autocomplete="off">
+        <input id="nameInput" type="text" maxlength="14" placeholder="Tên của bạn" aria-label="Tên của bạn">
+        <button class="btn btn--small" type="submit">Lưu</button>
+      </form>
+      <ol class="board" id="overBoard"></ol>
+      <div class="card__btns">
+        <button class="btn" id="again" type="button">Chơi lại</button>
+        <button class="btn btn--ghost" id="share" type="button">Gửi điểm</button>
+        <button class="btn btn--ghost btn--icon" id="home" type="button" aria-label="Về màn chính">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BẢNG VINH DANH -->
+  <section class="modal" id="boardModal" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+      <h2 id="boardTitle">Bảng vinh danh</h2>
+      <ol class="board board--big" id="boardList"></ol>
+      <p class="card__sub" id="boardEmpty" hidden>Chưa ai ghi tên. Chơi thử đi nào.</p>
+      <div class="card__btns"><button class="btn" type="button" data-close>Đóng</button></div>
+    </div>
+  </section>
+
+  <!-- QUÀ CỦA SANTA BÍ MẬT -->
+  <section class="modal modal--gift" id="gift" hidden>
+    <div class="card card--gift" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <div class="giftart" id="giftArt" aria-hidden="true">
+        <svg viewBox="0 0 200 150">
+          <g id="giftLid" stroke="#1B1030" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+            <rect x="22" y="30" width="156" height="34" rx="8" fill="#FF6B76"/>
+            <rect x="92" y="30" width="16" height="34" fill="#FFC857" stroke-width="0"/>
+            <path d="M100 30C80 -2 52 6 66 26M100 30c20-32 48-24 34-4" fill="#FFC857"/>
+            <circle cx="100" cy="30" r="9" fill="#FFC857"/>
+          </g>
+          <g stroke="#1B1030" stroke-width="6" stroke-linejoin="round">
+            <rect x="32" y="64" width="136" height="76" rx="8" fill="#E63946"/>
+            <rect x="92" y="64" width="16" height="76" fill="#FFC857" stroke-width="0"/>
+          </g>
+        </svg>
+      </div>
+      <h2 id="giftTitle">Quà của Santa bí mật</h2>
+      <div class="letter" id="letter">
+        <p class="letter__open" id="letterOpen"></p>
+        <div id="letterBody"></div>
+        <p class="letter__hint" id="letterHint"></p>
+        <p class="letter__sign" id="letterSign"></p>
+      </div>
+      <div class="card__btns"><button class="btn" id="giftClose" type="button">Tiếp tục xếp</button></div>
+    </div>
+  </section>
+
+  <div class="banner" id="banner" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script src="noi-dung.js?v=6"></script>
+<script src="game.js?v=6"></script>
+</body>
+</html>
