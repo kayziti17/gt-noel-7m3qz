@@ -172,7 +172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes lid{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(0)}100%{transform:translate(58px,-26px) rotate(26deg)}}
 .card--gift h2{font-size:30px}
 .letter{margin-top:12px;padding:14px 14px 12px;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:16px;opacity:0;transform:translateY(12px)}
-.card--gift.open .letter{animation:letterIn 600ms 500ms var(--ease-out) forwards}
+.card--gift.letter-on .letter{animation:letterIn 600ms var(--ease-out) forwards}
 @keyframes letterIn{to{opacity:1;transform:none}}
 .letter__open{margin:0 0 6px;font-family:var(--f-script);font-size:23px;color:var(--red)}
 .letter p{margin:0 0 8px;font-weight:700;font-size:16px;line-height:1.5}
@@ -209,3 +209,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner.show{animation:bannerIn 1900ms var(--ease-out) both}
 @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.banner.show{animation:none;opacity:1;transform:translate(-50%,-50%)}}
+
+/* ba phiếu quà răng cưa */
+.tickets{display:grid;gap:12px;margin-top:14px;perspective:900px}
+.tickets:empty{display:none}
+.tk{height:68px;opacity:0;will-change:transform}
+.tk.on{opacity:1}
+.tk__in{
+  position:relative;display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;text-align:left;
+  transform-style:preserve-3d;transition:transform 650ms var(--ease-out);cursor:pointer;
+}
+.tk__in:focus-visible{outline:4px solid var(--gold);outline-offset:4px;border-radius:10px}
+.tk.flipped .tk__in{transform:rotateY(180deg)}
+.tk__face{
+  position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 24px;isolation:isolate;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 4px 0 var(--ink));
+  font-family:var(--f-display);font-weight:800;color:var(--ink);--face:var(--gold);
+}
+.tk__face::before,.tk__face::after{
+  content:"";position:absolute;z-index:-1;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  -webkit-mask-composite:source-in;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  mask-composite:intersect;
+}
+.tk__face::before{inset:0;background:var(--ink)}
+.tk__face::after{inset:3px;background:var(--face)}
+.tk__back{transform:rotateY(180deg);--face:var(--cream)}
+.tk__ico{flex:0 0 auto;width:40px;height:40px;display:block}
+.tk__ttl{display:grid;gap:1px;font-size:19px;line-height:1.05}
+.tk__ttl small{font-size:13px;font-weight:700;opacity:.8}
+.tk__item{font-size:21px;line-height:1.05}
+.tk__stub{margin-left:auto;padding-left:12px;border-left:3px dashed var(--ink);font-size:12.5px;line-height:1.15;text-align:center;white-space:nowrap}
+.tk__back .tk__stub{color:var(--red)}
+.overfx{position:absolute;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+.overfx[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.tk__in{transition:none}}

@@ -87,6 +87,8 @@
       chime: function () { bell(1318.5, 0, 0.7, 0.13); bell(1760, 0.09, 0.9, 0.11); },
       santa: function () { for (var i = 0; i < 5; i++) bell(2093 + (i % 2) * 180, i * 0.07, 0.25, 0.045); },
       gust: function () { swish(0.15, 400, 1800, 0.9); },
+      fly: function () { swish(0.14, 500, 2400, 0.4); },
+      flip: function () { bell(1046.5, 0, 0.5, 0.1); bell(1568, 0.07, 0.7, 0.09); bell(2093, 0.14, 0.5, 0.06); },
       tick: function () { bell(1175, 0, 0.12, 0.07); },
       jingle: function () { var f = PENT[Math.floor(Math.random() * PENT.length)]; bell(f, 0, 1, 0.16); }
     };
@@ -763,7 +765,7 @@
 
   function goTitle() {
     Snd.tick();
-    els.over.hidden = true; els.hud.hidden = true; els.gift.hidden = true;
+    els.over.hidden = true; els.hud.hidden = true; els.gift.hidden = true; ovStop();
     resetTower(); mode = 'title'; els.title.hidden = false; refreshGiftBtn();
   }
 
@@ -777,21 +779,134 @@
     $('#letterHint').textContent = NOEL.goiY || '';
     $('#letterSign').textContent = NOEL.kyTen || '';
   }
+  /* ------------------------------------------------------------------
+     PHÁO GIẤY VÀ TUYẾT PHỦ LÊN TRÊN THIỆP QUÀ
+     ------------------------------------------------------------------ */
+  var OV = { cv: $('#overfx'), ctx: null, ps: [], snow: [], on: false, w: 0, h: 0, last: 0, dpr: 1 };
+  function ovResize() {
+    var r = stage.getBoundingClientRect(); OV.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    OV.w = r.width; OV.h = r.height; OV.cv.width = Math.round(r.width * OV.dpr); OV.cv.height = Math.round(r.height * OV.dpr);
+  }
+  function ovStart() {
+    if (OV.on) return;
+    OV.ctx = OV.cv.getContext('2d'); OV.cv.hidden = false; ovResize(); OV.ps = []; OV.snow = [];
+    var n = RM ? 22 : 60;
+    for (var i = 0; i < n; i++) OV.snow.push({ x: rnd(0, OV.w), y: rnd(-OV.h, OV.h), r: rnd(1.2, 3.2), vy: rnd(26, 62), ph: rnd(0, 6.28), sw: rnd(8, 22) });
+    OV.on = true; OV.last = performance.now(); requestAnimationFrame(ovLoop);
+  }
+  function ovStop() { OV.on = false; OV.ps = []; if (OV.ctx) OV.ctx.clearRect(0, 0, OV.cv.width, OV.cv.height); OV.cv.hidden = true; }
+  function ovBurst(x, y, n, up) {
+    var cols = ['#E63946', '#FFC857', '#2A9D5C', '#3D7BE0', '#FFF6E5', '#FF8FB1', '#9B6BE0'];
+    for (var i = 0; i < n; i++) {
+      var a = up ? rnd(-2.5, -0.64) : rnd(0, 6.283), sp = rnd(160, 520);
+      OV.ps.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: cols[i % cols.length], s: rnd(6, 11), rot: rnd(0, 6), vr: rnd(-12, 12), life: 0, max: rnd(1.4, 2.6) });
+    }
+  }
+  function ovLoop(ts) {
+    if (!OV.on) return;
+    requestAnimationFrame(ovLoop);
+    var dt = Math.min(0.05, Math.max(0, (ts - OV.last) / 1000)); OV.last = ts;
+    var c = OV.ctx; c.setTransform(OV.dpr, 0, 0, OV.dpr, 0, 0); c.clearRect(0, 0, OV.w, OV.h);
+    c.fillStyle = '#FFFFFF';
+    for (var i = 0; i < OV.snow.length; i++) {
+      var f = OV.snow[i]; f.y += f.vy * dt; f.ph += dt * 0.8;
+      if (f.y > OV.h + 6) { f.y = -6; f.x = rnd(0, OV.w); }
+      c.globalAlpha = 0.85; c.beginPath(); c.arc(f.x + Math.sin(f.ph) * f.sw, f.y, f.r, 0, 6.283); c.fill();
+    }
+    c.globalAlpha = 1;
+    for (var j = OV.ps.length - 1; j >= 0; j--) {
+      var p = OV.ps[j]; p.life += dt;
+      if (p.life >= p.max || p.y > OV.h + 30) { OV.ps.splice(j, 1); continue; }
+      p.vy += 780 * dt; p.vx *= 1 - dt * 0.9; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      var t = p.life / p.max; c.globalAlpha = 1 - t * t; c.fillStyle = p.c;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.abs(Math.cos(p.rot * 1.3)) * 0.8 + 0.2); c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s / 1.5); c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+  function rectIn(el) { var r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width, h: r.height }; }
+
+  /* ------------------------------------------------------------------
+     BA PHIẾU QUÀ: bay ra từ hộp, bấm để lật
+     ------------------------------------------------------------------ */
+  var TICKET_ICONS = {
+    bag: '<svg class="tk__ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 7l2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3-1.6 28H9.6z" fill="#E63946" stroke="#1B1030" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="22" r="6.2" fill="#FFC857" stroke="#1B1030" stroke-width="2.4"/><path d="M17.5 22h5" stroke="#1B1030" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    pop: '<svg class="tk__ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 24v13" stroke="#1B1030" stroke-width="6" stroke-linecap="round"/><path d="M20 24v13" stroke="#FFF6E5" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="15" r="11" fill="#FF8FB1" stroke="#1B1030" stroke-width="2.6"/><path d="M20 15m-2 0a2 2 0 1 1 4 0a5 5 0 1 1-8.5-3.5a8 8 0 1 1 11 8" fill="none" stroke="#FFF6E5" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    sock: '<svg class="tk__ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4h14v18l7 5.5c3 3 1.5 8.5-4 8.5H18c-5.5 0-6-4-5-7z" fill="#3D7BE0" stroke="#1B1030" stroke-width="2.6" stroke-linejoin="round"/><path d="M13 4h14v6H13z" fill="#FFF6E5" stroke="#1B1030" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 16h12M14 21h12" stroke="#FFF6E5" stroke-width="2.4" stroke-linecap="round"/></svg>'
+  };
+  var GIFT_ICON = '<svg class="tk__ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="17" width="28" height="18" rx="3" fill="#E63946" stroke="#1B1030" stroke-width="2.6"/><rect x="4" y="11" width="32" height="8" rx="3" fill="#FF6B76" stroke="#1B1030" stroke-width="2.6"/><path d="M20 11v24" stroke="#FFC857" stroke-width="4"/><path d="M20 11c-4-7-10-5-7.5-1M20 11c4-7 10-5 7.5-1" fill="none" stroke="#1B1030" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  var ICON_KEYS = ['bag', 'pop', 'sock'];
+  var ticketTimers = [];
+
+  function buildTickets() {
+    var box = $('#tickets'); box.innerHTML = '';
+    var list = NOEL.phieuQua || ['1 gói bim bim', '1 cây kẹo mút', '1 đôi tất'];
+    list.forEach(function (txt, i) {
+      var tk = document.createElement('div'); tk.className = 'tk';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tk__in';
+      btn.setAttribute('aria-label', 'Phiếu quà số ' + (i + 1) + ', bấm để lật');
+      btn.innerHTML =
+        '<span class="tk__face tk__front">' + GIFT_ICON + '<span class="tk__ttl">Phiếu quà<small>số ' + (i + 1) + '</small></span><span class="tk__stub">Chạm<br>để lật</span></span>' +
+        '<span class="tk__face tk__back">' + TICKET_ICONS[ICON_KEYS[i % 3]] + '<span class="tk__item"></span><span class="tk__stub">Số<br>' + (i + 1) + '</span></span>';
+      $('.tk__item', btn).textContent = txt;
+      btn.addEventListener('click', function () {
+        if (!tk.classList.contains('landed')) return;
+        var flipped = tk.classList.toggle('flipped');
+        btn.setAttribute('aria-label', 'Phiếu quà số ' + (i + 1) + (flipped ? ': ' + txt : ', bấm để lật'));
+        Snd.init(); Snd.flip(); vib(14);
+        if (flipped) { var p = rectIn(tk); ovBurst(p.x, p.y, RM ? 14 : 38, false); }
+      });
+      tk.appendChild(btn); box.appendChild(tk);
+    });
+  }
+
+  function flyTicket(tk, artEl, last, done) {
+    var a = rectIn(artEl), t = rectIn(tk);
+    var dx = a.x - t.x, dy = a.y - t.y + 6, rot = (Math.random() < 0.5 ? -1 : 1) * rnd(10, 22);
+    tk.classList.add('on'); Snd.fly();
+    var finish = function () {
+      tk.classList.add('landed'); Snd.milestone(); vib(12);
+      var p = rectIn(tk); ovBurst(p.x, p.y, RM ? 12 : 30, true);
+      if (last) done();
+    };
+    if (RM || !tk.animate) { finish(); return; }
+    var anim = tk.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.22) rotate(' + rot + 'deg)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: 0.14 },
+      { transform: 'translate(' + dx * 0.3 + 'px,' + (dy * 0.3 - 46) + 'px) scale(1.07) rotate(' + (-rot * 0.4) + 'deg)', opacity: 1, offset: 0.58 },
+      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1, offset: 1 }
+    ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+    anim.onfinish = function () { try { anim.commitStyles(); anim.cancel(); } catch (e) {} tk.style.opacity = 1; finish(); };
+  }
+
+  function runTickets(card) {
+    ticketTimers.forEach(clearTimeout); ticketTimers = [];
+    var tks = $$('.tk', card), art = $('#giftArt');
+    var showLetter = function () { ticketTimers.push(setTimeout(function () { card.classList.add('letter-on'); }, 450)); };
+    if (!tks.length) { showLetter(); return; }
+    tks.forEach(function (tk, i) {
+      ticketTimers.push(setTimeout(function () { flyTicket(tk, art, i === tks.length - 1, showLetter); }, 950 + i * 650));
+    });
+  }
+
   var giftFrom = 'title';
   function reveal(fromGame) {
     giftFrom = fromGame ? 'game' : 'title';
     if (fromGame) { mode = 'reveal'; }
     fillLetter();
-    var card = $('.card--gift', els.gift); card.classList.remove('open'); void card.offsetWidth;
+    var card = $('.card--gift', els.gift); card.classList.remove('open', 'letter-on'); void card.offsetWidth;
     $('#giftClose').textContent = fromGame ? 'Tiếp tục xếp' : 'Đóng';
-    els.gift.hidden = false;
+    buildTickets();
+    els.gift.hidden = false; els.gift.scrollTop = 0;
+    ovStart();
     Snd.win(); vib([40, 60, 40]);
     setTimeout(function () { card.classList.add('open'); }, 350);
+    runTickets(card);
+    ovBurst(OV.w / 2, OV.h * 0.3, RM ? 20 : 60, true);
     var burst = function () { confetti(W / 2, H * 0.34, RM ? 20 : 70, true); };
     burst(); setTimeout(burst, 380); setTimeout(burst, 800);
   }
   function closeGift() {
-    els.gift.hidden = true; Snd.tick();
+    els.gift.hidden = true; Snd.tick(); ovStop(); ticketTimers.forEach(clearTimeout);
     if (giftFrom === 'game' && mode === 'reveal') { mode = 'play'; tapLock = performance.now() + 350; }
   }
 
@@ -868,7 +983,7 @@
       }
       if (e.key === 'Escape') { if (!els.boardModal.hidden) els.boardModal.hidden = true; }
     });
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', function () { resize(); if (OV.on) ovResize(); });
     window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
     document.addEventListener('visibilitychange', function () { last = performance.now(); });
   }
